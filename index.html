@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Parking System</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #2c3e50;
+    color: white;
+    text-align: center;
+}
+
+.container {
+    background: white;
+    color: black;
+    width: 50%;
+    margin: 20px auto;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+input, button {
+    padding: 8px;
+    margin: 5px;
+}
+
+button {
+    background: teal;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+.car {
+    background: #eee;
+    padding: 10px;
+    margin: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🚗 Parking System</h1>
+
+<div class="container">
+
+<input type="text" id="carNumber" placeholder="Enter Car Number"><br>
+
+<button onclick="enterCar()">Enter</button>
+<button onclick="exitCar()">Exit</button>
+
+<div id="message"></div>
+<div id="list"></div>
+
+</div>
+
+<script>
+
+let parking = [];
+let capacity = 5;
+
+// ENTER
+function enterCar() {
+    let carNo = document.getElementById("carNumber").value.trim();
+
+    if (carNo === "") {
+        showMessage("Enter car number");
+        return;
+    }
+
+    if (parking.length >= capacity) {
+        showMessage("Parking Full");
+        return;
+    }
+
+    let car = {
+        number: carNo,
+        entry: new Date()
+    };
+
+    parking.push(car);
+
+    showMessage("Car Parked");
+    document.getElementById("carNumber").value = "";
+
+    displayCars();
+}
+
+// EXIT (REMOVE ANY CAR)
+function exitCar() {
+    let carNo = document.getElementById("carNumber").value.trim();
+
+    if (carNo === "") {
+        showMessage("Enter car number to exit");
+        return;
+    }
+
+    let index = parking.findIndex(c => c.number === carNo);
+
+    if (index === -1) {
+        showMessage("Car not found");
+        return;
+    }
+
+    let car = parking[index];
+    parking.splice(index, 1);
+
+    let exitTime = new Date();
+    let duration = Math.floor((exitTime - car.entry) / 1000);
+
+    showMessage(
+        `Car ${car.number} exited | Time: ${duration} sec`
+    );
+
+    document.getElementById("carNumber").value = "";
+
+    displayCars();
+}
+
+// DISPLAY
+function displayCars() {
+    let list = document.getElementById("list");
+
+    if (parking.length === 0) {
+        list.innerHTML = "<p>No Cars Parked</p>";
+        return;
+    }
+
+    let output = "";
+
+    parking.forEach((car, i) => {
+        output += `
+            <div class="car">
+                Car: ${car.number} <br>
+                Slot: ${i + 1} <br>
+                Entry: ${car.entry.toLocaleTimeString()}
+            </div>
+        `;
+    });
+
+    list.innerHTML = output;
+}
+
+// MESSAGE
+function showMessage(msg) {
+    document.getElementById("message").innerHTML = "<b>" + msg + "</b>";
+}
+
+</script>
+
+</body>
+</html>
